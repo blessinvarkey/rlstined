@@ -85,12 +85,17 @@ function contextFor(id){
  return id==="0"||id==="1"?contexts.house:contexts.attic;
 }
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-const suggestedBefore={};
+const suggestedBefore={},recentSuggestions=[];
 function suggestAction(id,node){
  const ctx=contextFor(node.anchor||id),prior=suggestedBefore[id];
- const actions=ctx.suggestions.filter(v=>v!==prior&&!node.choices.some(c=>c[0].toLowerCase()===v.toLowerCase()));
- const action=pickOne(actions.length?actions:ctx.suggestions);
- suggestedBefore[id]=action;
+ const extra=["Search around "+ctx.object+" for another clue.","Listen for "+ctx.clue+".","Ask whether "+ctx.object+" has anything to do with the curse.","Take a closer look at "+ctx.detail+".","Wait near "+ctx.object+" without making a sound.","Tell someone about "+ctx.detail+"."];
+ const pool=[...ctx.suggestions,...extra];
+ const played=state.path.map(n=>story[n]?.action).filter(Boolean);
+ let actions=pool.filter(v=>v!==prior&&!recentSuggestions.includes(v)&&!played.includes(v)&&!node.choices.some(c=>c[0].toLowerCase()===v.toLowerCase()));
+ if(!actions.length)actions=pool.filter(v=>v!==prior&&v!==recentSuggestions.at(-1)&&!played.includes(v));
+ if(!actions.length)actions=pool.filter(v=>v!==recentSuggestions.at(-1));
+ const action=pickOne(actions.length?actions:pool);
+ suggestedBefore[id]=action;recentSuggestions.push(action);if(recentSuggestions.length>7)recentSuggestions.shift();
  return action;
 }
 function actionType(value){
@@ -121,6 +126,13 @@ function newPassage(id,node,raw){
  };
  const signs=["The mark vanishes when you blink, leaving only a faint outline.","The sound stops the instant you turn towards it.","For a breath, the room seems to belong to someone else's memory.","A colder current of air passes you. You feel that your next decision matters.","The strange presence keeps its distance, almost as if it is waiting for you to choose.","The source of the sound remains hidden, but it seems to invite you closer."];
  let title="The Bhangarh House",text=pickOne(openings[type])+" "+pickOne(signs),choices=story[anchor].choices.map(v=>v.slice());
+ const typed=raw.toLowerCase();
+ if(/\b(note|letter|message)\b/.test(typed)&&type==="record")text=pickOne(["You leave your message where it might be found. When you look back, a second line has appeared beneath your words in a handwriting you do not recognise.","You leave your note behind. A moment later, a piece of paper appears at your feet. On it, someone has drawn a small crescent."])+ " "+ctx.voice;
+ else if(/\b(phone|camera|photo|photograph|film)\b/.test(typed)&&type==="record")text="You check the image you captured. An indistinct shape stands near "+ctx.object+", although there was nobody there a moment ago. "+pickOne(signs);
+ else if(/\b(torch|flashlight|light)\b/.test(typed)&&type==="inspect")text="The beam reveals "+ctx.detail+". As you move the light, the shape briefly seems to move in the opposite direction.";
+ else if(/\b(door|window|lock|key)\b/.test(typed)&&type==="touch")text="You test it cautiously. Something clicks on the far side, and "+ctx.clue+" breaks the silence.";
+ else if(/\b(help|police|friend|jay|teacher)\b/.test(typed)&&type==="speak")text="You call for help. For a moment you think someone is answering, but the voice seems to come from inside "+ctx.place+". "+ctx.voice;
+
  if(depth>=3){
   choices=[];
   if(type==="retreat"){title="The Last Door";text+=" This time, the way out remains open. You step into daylight. Behind you the door clicks shut, although nobody is there to close it."}
