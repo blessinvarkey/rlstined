@@ -32,3 +32,7 @@ procedural ambience, resume and an ending collection saved on the device.
   destinations and illustration files. If an exact illustration is missing,
   it uses a related existing illustration and marks it as reused.
 - The original story is interactive fiction, not a factual account of Bhangarh.
+
+### Unwritten paths
+
+In the mobile reader, original authored choices remain available. Each scene also offers a changing context-sensitive suggestion and a text input for a player's own action. A browser-local procedural fiction engine categorizes actions, creates new passages and endings, and saves them with the player's existing progress. It does not call a language model or transmit typed actions to an API. Only discovered endings are shown.
