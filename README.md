@@ -18,3 +18,17 @@ Feel free to contribute to _The Bhangarh House_ project! You can also reach out 
 ## License
 This project is licensed under the MIT License.
 
+
+## Mobile edition
+
+The mobile edition preserves the original illustrations and manuscript, restores
+unreachable and duplicate branches, and adds a responsive story reader, optional
+procedural ambience, resume and an ending collection saved on the device.
+
+- Hosted Streamlit entry point: https://rlstined.streamlit.app/
+- Static reader: serve the repository root with any static web server.
+- Regenerate `story-data.js` with `python scripts/build_story.py` after editing
+  the original manuscript. The generator validates reachable scenes, choice
+  destinations and illustration files. If an exact illustration is missing,
+  it uses a related existing illustration and marks it as reused.
+- The original story is interactive fiction, not a factual account of Bhangarh.

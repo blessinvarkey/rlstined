@@ -1,61 +1,20 @@
+"""Streamlit entry point for the mobile RLStined reader."""
+from pathlib import Path
 import streamlit as st
-from story_content import get_story_content  # Import the function
+import streamlit.components.v1 as components
 
-# Initialize 'current_node' in session_state if it doesn't exist
-def initialize_session_state():
-    if 'current_node' not in st.session_state:
-        st.session_state['current_node'] = '0'
-
-# Call the function to ensure the session state is initialized
-initialize_session_state()
-# Function to display the story node. Refactored for better readability.
-
-def display_story_node(node_id):
-    story_content = get_story_content()  # Call the function to get story content
-    node = story_content.get(node_id)
-    if node:
-        display_node_content(node)
-        display_node_choices(node, node_id)
-    else:
-        display_error_and_restart_option()
-
-
-# Function to display node content
-def display_node_content(node):
-    if 'image' in node and node['image']:
-        st.image(node['image'], width=400)
-    st.write(node['text'])
-
-
-# Function to display choices and handle button clicks
-def display_node_choices(node, node_id):
-    for choice_text, next_node in node.get('choices', []):
-        if st.button(choice_text):
-            st.session_state['current_node'] = next_node
-            st.experimental_rerun()
-            return
-    if node_id != '0':  # Avoid showing restart on the initial node
-        display_restart_option()
-
-
-# Display an error message and an option to restart the story
-def display_error_and_restart_option():
-    st.error("The story node is missing or the story has ended. Choose a new path or restart the game.")
-    display_restart_option()
-
-
-# Display a restart button
-def display_restart_option():
-    if st.button('Restart the Story'):
-        st.session_state['current_node'] = '0'
-        st.experimental_rerun()
-
-
-# Main program flow
-def main():
-    initialize_session_state()
-    display_story_node(st.session_state['current_node'])
-
-
-if __name__ == "__main__":
-    main()
+ROOT = Path(__file__).resolve().parent
+st.set_page_config(page_title="RLStined · The Bhangarh House", page_icon="👻", layout="wide", initial_sidebar_state="collapsed")
+st.markdown("""<style>
+.stApp {background:#14110f}
+[data-testid="stHeader"], [data-testid="stToolbar"], footer {display:none!important}
+[data-testid="stMainBlockContainer"], .block-container {padding:0!important;max-width:none!important}
+[data-testid="stVerticalBlock"] {gap:0!important}
+iframe[title="streamlit.components.v1.html"] {display:block;width:100%!important;height:100dvh!important;border:0!important}
+</style>""", unsafe_allow_html=True)
+html = (ROOT / "index.html").read_text(encoding="utf-8")
+data = (ROOT / "story-data.js").read_text(encoding="utf-8")
+html = html.replace('<script src="story-data.js"></script>',
+                    '<script>window.IMAGE_BASE="https://raw.githubusercontent.com/blessinvarkey/rlstined/main/";\n' +
+                    data + '</script>')
+components.html(html, height=800, scrolling=True)
