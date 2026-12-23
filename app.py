@@ -10,7 +10,7 @@ st.markdown("""<style>
 [data-testid="stHeader"], [data-testid="stToolbar"], footer {display:none!important}
 [data-testid="stMainBlockContainer"], .block-container {padding:0!important;max-width:none!important}
 [data-testid="stVerticalBlock"] {gap:0!important}
-iframe[title="streamlit.components.v1.html"] {display:block;width:100%!important;height:100dvh!important;border:0!important}
+iframe[data-testid="stIFrame"], iframe[title="st.iframe"], iframe[title="streamlit.components.v1.html"] {display:block;width:100%!important;height:100dvh!important;border:0!important}
 </style>""", unsafe_allow_html=True)
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 data = (ROOT / "story-data.js").read_text(encoding="utf-8")
